@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>FC Fortuna · Mobile Control</title>
+<style>
+:root{--red:#c51f2b;--gold:#e4b84f;--bg:#101012;--panel:#1b1b20;--muted:#a9a9b0;--line:#34343b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#3b171a 0,#111 42%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
+header{padding:20px 4px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:1.6px;font-size:20px}.brand span{color:var(--gold)}.sub{font-size:11px;color:var(--muted);letter-spacing:2px}
+.pill{border:1px solid #6b5226;color:var(--gold);border-radius:99px;padding:6px 10px;font-size:11px;font-weight:700}
+h2{font-size:15px;margin:20px 2px 10px;letter-spacing:.8px}
+.card{background:linear-gradient(145deg,#222228,#17171b);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 10px 24px #0005}
+.scenegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;color:#fff;border:1px solid #45454d;background:#292930;border-radius:12px;padding:12px 8px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}button.active{background:linear-gradient(135deg,#a91420,#64151b);border-color:var(--gold);box-shadow:0 0 0 1px #e4b84f55 inset}
+.small{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-top:4px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.team input{width:100%;background:#101014;border:1px solid var(--line);border-radius:9px;color:#fff;padding:9px;text-align:center;font-weight:700}
+.goals{font-size:44px;font-weight:900;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+.controls{display:flex;justify-content:center;gap:7px;margin-top:8px}.controls button{min-width:42px;padding:8px}
+.clock{text-align:center;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.action{background:#24242b;border-color:#494951}.primary{background:linear-gradient(135deg,#b51d29,#6e1119);border-color:var(--gold)}
+input[type=text]{min-width:0}
+.note{font-size:12px;line-height:1.45;color:var(--muted)}
+.preview{background:#0b0b0d;border-radius:13px;overflow:hidden;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px}
+.preview img{width:100%;height:auto;display:block}.hidden{display:none}
+footer{text-align:center;color:#777;font-size:10px;padding:12px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FC <span>FORTUNA</span></div><div class="sub">MOBILE CONTROL ROOM</div></div><div class="pill">BETA · OFFLINE</div></header>
+
+<h2>01 · SCENE</h2>
+<section class="card">
+ <div class="scenegrid" id="scenes">
+  <button class="active" data-scene="Starting">STARTING<span class="small">Attesa</span></button>
+  <button data-scene="Match #1">MATCH #1<span class="small">Partita</span></button>
+  <button data-scene="Match #2">MATCH #2<span class="small">Partita</span></button>
+  <button data-scene="Conferenza">CONFERENZA<span class="small">Post gara</span></button>
+  <button data-scene="Termine">TERMINE<span class="small">Chiusura</span></button>
+  <button data-scene="Replay">REPLAY<span class="small">Riepilogo</span></button>
+ </div>
+ <p class="note" id="sceneStatus">Scena selezionata: Starting. Il selettore organizza il pannello; non cambia ancora la scena di PRISM.</p>
+</section>
+
+<h2>02 · SEGNAPUNTI</h2>
+<section class="card">
+ <div class="score">
+  <div class="team"><input id="homeName" type="text" value="FC FORTUNA" aria-label="Squadra casa"><div class="goals" id="homeScore">0</div><div class="controls"><button onclick="goal('home',-1)">−</button><button class="primary" onclick="goal('home',1)">+ GOL</button></div></div>
+  <div style="font-size:13px;color:var(--muted);font-weight:800">VS</div>
+  <div class="team"><input id="awayName" type="text" value="AVVERSARI" aria-label="Squadra ospite"><div class="goals" id="awayScore">0</div><div class="controls"><button onclick="goal('away',-1)">−</button><button class="primary" onclick="goal('away',1)">+ GOL</button></div></div>
+ </div>
+ <div class="row" style="margin-top:16px"><button class="action" onclick="card('home','Giallo')">🟨 Giallo casa</button><button class="action" onclick="card('away','Giallo')">🟨 Giallo ospiti</button></div>
+ <div class="row" style="margin-top:8px"><button class="action" onclick="card('home','Rosso')">🟥 Rosso casa</button><button class="action" onclick="card('away','Rosso')">🟥 Rosso ospiti</button></div>
+ <p class="note" id="cards">Cartellini: nessuno</p>
+</section>
+
+<h2>03 · CRONOMETRO</h2>
+<section class="card">
+ <div class="clock" id="clock">00:00</div>
+ <div class="row"><button class="primary" id="toggleClock" onclick="toggleClock()">AVVIA</button><button onclick="resetClock()">RESET</button><button onclick="setHalf()">SECONDO TEMPO</button></div>
+ <p class="note" id="period">Primo tempo · cronometro fermo</p>
+</section>
+
+<h2>04 · GRAFICHE CONFERENZA</h2>
+<section class="card">
+ <div class="preview" id="graphicPreview">Seleziona una grafica per visualizzarla qui.</div>
+ <div class="scenegrid" style="margin-top:10px">
+  <button onclick="showGraphic('5_attesa_conferenza.png')">ATTESA</button>
+  <button onclick="showGraphic('2_titolo.png')">TITOLO</button>
+  <button onclick="showGraphic('3_nome_mister.png')">MISTER</button>
+  <button onclick="showGraphic('4_fascia_bassa.png')">FASCIA</button>
+  <button onclick="showGraphic('6_chiusura.png')">CHIUSURA</button>
+  <button onclick="showGraphic('anteprima.png')">ANTEPRIMA</button>
+ </div>
+ <p class="note">Le grafiche originali caricate sono incluse nel pacchetto, se presenti negli ZIP forniti.</p>
+</section>
+
+<h2>05 · PROSSIMO PASSO</h2>
+<section class="card">
+ <p class="note">Questo è il primo pannello di controllo locale: puoi provare scene, punteggio, cartellini e cronometro dal telefono. Non trasmette e non invia ancora i comandi a PRISM. Per collegarlo a una diretta servirà verificare quali overlay e sorgenti PRISM permette di usare su iPhone.</p>
+ <button class="primary" style="width:100%" onclick="resetAll()">AZZERA PARTITA</button>
+</section>
+<footer>FC FORTUNA · STAGIONE 2026–2027</footer>
+<script>
+let hs=0,as=0,seconds=0,running=false,interval=null,half=1,book=[];
+const $=id=>document.getElementById(id);
+function goal(team,delta){if(team==='home')hs=Math.max(0,hs+delta);else as=Math.max(0,as+delta);$('homeScore').textContent=hs;$('awayScore').textContent=as}
+function card(team,type){book.push((team==='home'?$('homeName').value:$('awayName').value)+' — '+type);$('cards').textContent='Cartellini: '+book.join(' · ')}
+function renderClock(){$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function toggleClock(){running=!running;$('toggleClock').textContent=running?'PAUSA':'AVVIA';$('period').textContent=(half===1?'Primo':'Secondo')+' tempo · '+(running?'in corso':'cronometro fermo');if(running)interval=setInterval(()=>{seconds++;renderClock()},1000);else clearInterval(interval)}
+function resetClock(){clearInterval(interval);running=false;seconds=0;$('toggleClock').textContent='AVVIA';renderClock();$('period').textContent=(half===1?'Primo':'Secondo')+' tempo · cronometro fermo'}
+function setHalf(){half=2;resetClock();$('period').textContent='Secondo tempo · cronometro fermo'}
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('sceneStatus').textContent='Scena selezionata: '+b.dataset.scene+'. Il selettore organizza il pannello; non cambia ancora la scena di PRISM.'}));
+function showGraphic(file){const p=$('graphicPreview');p.innerHTML='';const img=document.createElement('img');img.src='assets/'+file;img.alt=file;img.onerror=()=>{p.textContent='Questa grafica non è presente nel pacchetto.'};p.appendChild(img)}
+function resetAll(){hs=0;as=0;book=[];$('homeScore').textContent='0';$('awayScore').textContent='0';$('cards').textContent='Cartellini: nessuno';half=1;resetClock()}
+</script>
+</body></html>
